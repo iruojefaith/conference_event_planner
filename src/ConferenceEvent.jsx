@@ -49,7 +49,13 @@ const ConferenceEvent = () => {
   };
 
   const handleMealSelection = (index) => {
-    dispatch(toggleMealSelection(index));
+    const item = mealsItems[index];
+    if (item.selected && item.type === "mealForPeople") {
+      const newNumberOfPeople = item.selected ? numberOfPeople : 0;
+      dispatch(toggleMealSelection(index, newNumberOfPeople));
+    } else {
+      dispatch(toggleMealSelection(index));
+    }
   };
 
   const getItemsFromTotalCost = () => {
@@ -156,17 +162,35 @@ const ConferenceEvent = () => {
 
   return (
     <>
-      <nav className="navbar_event_conference">
+      <navbar className="navbar_event_conference">
         <div className="company_logo">Conference Expense Planner</div>
         <div className="left_navbar">
           <div className="nav_links">
-            <a href="#venue" onClick={(e) => { e.preventDefault(); navigateToProducts("#venue"); }}>
+            <a
+              href="#venue"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToProducts("#venue");
+              }}
+            >
               Venue
             </a>
-            <a href="#addons" onClick={(e) => { e.preventDefault(); navigateToProducts("#addons"); }}>
+            <a
+              href="#addons"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToProducts("#addons");
+              }}
+            >
               Add-ons
             </a>
-            <a href="#meals" onClick={(e) => { e.preventDefault(); navigateToProducts("#meals"); }}>
+            <a
+              href="#meals"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToProducts("#meals");
+              }}
+            >
               Meals
             </a>
           </div>
@@ -174,7 +198,7 @@ const ConferenceEvent = () => {
             Show Details
           </button>
         </div>
-      </nav>
+      </navbar>
 
       <div className="main_container">
         {!showItems ? (
@@ -196,14 +220,24 @@ const ConferenceEvent = () => {
                       {item.name === "Auditorium Hall (Capacity:200)" ? (
                         <>
                           <button
-                            className={item.quantity === 0 ? "btn-warning btn-disabled" : "btn-minus btn-warning"}
+                            className={
+                              item.quantity === 0
+                                ? "btn-warning btn-disabled"
+                                : "btn-minus btn-warning"
+                            }
                             onClick={() => handleRemoveFromCart(index)}
                           >
                             &#8211;
                           </button>
-                          <span className="selected_count">{item.quantity}</span>
+                          <span className="selected_count">
+                            {item.quantity}
+                          </span>
                           <button
-                            className={remainingAuditoriumQuantity === 0 ? "btn-success btn-disabled" : "btn-success btn-plus"}
+                            className={
+                              remainingAuditoriumQuantity === 0
+                                ? "btn-success btn-disabled"
+                                : "btn-success btn-plus"
+                            }
                             onClick={() => handleAddToCart(index)}
                           >
                             &#43;
@@ -212,12 +246,18 @@ const ConferenceEvent = () => {
                       ) : (
                         <div className="button_container">
                           <button
-                            className={item.quantity === 0 ? "btn-warning btn-disabled" : "btn-warning btn-minus"}
+                            className={
+                              item.quantity === 0
+                                ? "btn-warning btn-disabled"
+                                : "btn-warning btn-minus"
+                            }
                             onClick={() => handleRemoveFromCart(index)}
                           >
                             &#8211;
                           </button>
-                          <span className="selected_count">{item.quantity}</span>
+                          <span className="selected_count">
+                            {item.quantity}
+                          </span>
                           <button
                             className="btn-success btn-plus"
                             onClick={() => handleAddToCart(index)}
@@ -246,14 +286,14 @@ const ConferenceEvent = () => {
                     </div>
                     <div className="text_name">{item.name}</div>
                     <div>${item.cost}</div>
-                    <div className="button_container">
+                    <div className="addons_btn">
                       <button
-                        className={item.quantity === 0 ? "btn-warning btn-disabled" : "btn-warning"}
+                        className="btn-warning"
                         onClick={() => handleDecrementAvQuantity(index)}
                       >
-                        &#8211;
+                        &ndash;
                       </button>
-                      <span className="selected_count">{item.quantity}</span>
+                      <span className="quantity-value">{item.quantity}</span>
                       <button
                         className="btn-success"
                         onClick={() => handleIncrementAvQuantity(index)}
@@ -281,8 +321,15 @@ const ConferenceEvent = () => {
                   className="input_box5"
                   id="numberOfPeople"
                   value={numberOfPeople}
-                  onChange={(e) => setNumberOfPeople(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                  min="0"
+                  onChange={(e) => {
+                    const value = parseInt(e.target.value, 10);
+                    if (isNaN(value) || value < 1) {
+                      setNumberOfPeople(1);
+                    } else {
+                      setNumberOfPeople(value);
+                    }
+                  }}
+                  min="1"
                 />
               </div>
               <div className="meal_selection">
@@ -295,7 +342,7 @@ const ConferenceEvent = () => {
                         checked={item.selected}
                         onChange={() => handleMealSelection(index)}
                       />
-                      <label htmlFor={`meal_${index}`}>{item.name}</label>
+                      <label htmlFor={`meal_${index}`}> {item.name} </label>
                     </div>
                     <div className="meal_cost">${item.cost}</div>
                   </div>

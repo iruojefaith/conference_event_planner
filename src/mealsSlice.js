@@ -5,14 +5,12 @@ export const mealsSlice = createSlice({
   initialState: [
     { name: "Breakfast", cost: 50, selected: false },
     { name: "High Tea", cost: 25, selected: false },
-    { name: "Lunch", cost: 60, selected: false },
+    { name: "Lunch", cost: 65, selected: false },
     { name: "Dinner", cost: 70, selected: false },
   ],
   reducers: {
     toggleMealSelection: (state, action) => {
-      if (state[action.payload]) {
-        state[action.payload].selected = !state[action.payload].selected;
-      }
+      state[action.payload].selected = !state[action.payload].selected;
     },
   },
 });
